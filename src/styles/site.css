@@ -6,8 +6,11 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 20px/1.55 var(--serif);overflow-x:clip}
 p{margin:0;text-wrap:pretty}
-a{color:var(--purple);text-decoration-thickness:1px;text-underline-offset:3px}
-a:hover{background:var(--pale)}
+/* links: a pale line under the words, and a purple one drawn over it from the left on hover. --line is its height, --rest its color before hover */
+a{--line:100%;--rest:var(--pale);padding-bottom:2px;color:var(--purple);text-decoration:none;background:linear-gradient(var(--purple),var(--purple)) 0 var(--line)/0 2px no-repeat,linear-gradient(var(--rest),var(--rest)) 0 var(--line)/100% 2px no-repeat;transition:background-size .22s ease-out}
+a:hover{background-size:100% 2px}
+/* these links are boxes taller than their words, so the line is placed from the middle to sit the same distance below the letters */
+.top a,.links a,.list a{--line:calc(50% + .5em + 1px);padding-bottom:0}
 :focus-visible{outline:2px solid var(--purple);outline-offset:3px}
 h1,h2{margin:0;font-weight:500;line-height:1.14;text-wrap:balance}
 .page,.hero{padding-inline:var(--side)}
@@ -15,7 +18,7 @@ h1,h2{margin:0;font-weight:500;line-height:1.14;text-wrap:balance}
 .line{position:relative;height:8px;margin-inline:calc(-1*var(--side)) calc(-1*var(--right))}
 .line svg{position:absolute;left:0;fill:var(--purple);pointer-events:none}
 .top{display:flex;flex-wrap:wrap;gap:0 26px;padding-block:18px;align-items:center}
-.top a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:18px}
+.top a{--rest:transparent;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:18px}
 .top a:hover{color:var(--purple)}
 .top .name{font-weight:600;font-size:21px;margin-right:20px}
 .hero h1{font-size:clamp(32px,4.3vw,56px);max-width:19em;padding-block:clamp(44px,9vh,100px) clamp(40px,7vh,72px);letter-spacing:-.012em}
@@ -28,7 +31,7 @@ main section>h2{grid-column:1/-1;font-size:32px;margin-bottom:22px;color:var(--p
 .spark{width:84px;height:22px;vertical-align:-3px}
 .list{grid-column:1/-1;list-style:none;margin:0;padding:0;max-width:52rem}
 .list li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:2px 20px;margin-bottom:12px}
-.list a{font-weight:600;justify-self:start}
+.list a{font-weight:600;justify-self:start;align-self:start}
 .list b{font-weight:600}
 footer{padding-block:48px 64px;font-size:18px}
 .links{display:flex;flex-wrap:wrap;gap:0 24px}
@@ -64,5 +67,6 @@ dl{margin:0}dt{font-weight:600;color:var(--purple)}dd{margin:0 0 .8em}
 .article>ul,.article>ol{margin:0 0 1em;padding-left:1.3em}
 main .refs{display:block;margin-top:24px;font-size:17px;line-height:1.45;padding-block:0}.refs h2{font-size:24px}.refs p{padding-left:1.6em;text-indent:-1.6em;margin-bottom:.6em;overflow-wrap:anywhere}
 @media(max-width:940px){main section,.about,.article,.article>figure{grid-template-columns:minmax(0,40rem)}.article>*,.article>.note{grid-column:1}.entry{margin-bottom:10px}.note{margin:0 0 30px;padding-left:1.6em}.article>.note{margin:-6px 0 20px}.about .note{margin-top:22px;padding-left:0}}
-@media(max-width:600px){body{font-size:18.5px}.top{gap:0 16px}.top .name{flex-basis:100%}.hero h1{padding-top:28px}.list li{grid-template-columns:1fr}.pair{grid-template-columns:1fr}.article>.deck{font-size:22px;padding-bottom:32px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:600px){body{font-size:18.5px}.top{gap:0 16px}.top::before{content:"";order:1;flex-basis:100%}.top a:not(.name){order:2}.hero h1{padding-top:28px}.list li{grid-template-columns:1fr}.pair{grid-template-columns:1fr}.article>.deck{font-size:22px;padding-bottom:32px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}a{transition:none}}
+@media print,(forced-colors:active){a{text-decoration:underline}}
