@@ -1,0 +1,40 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/site.css';
+import { getHome } from '../data/site';
+import Links from '../components/Links.astro';
+const { title, description, home = false, footer } = Astro.props;
+const { data } = await getHome();
+const start = home ? '' : '/';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={home ? 'website' : 'article'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--serif" />
+    <Font cssVariable="--mono" />
+  </head>
+  <body>
+    <header class:list={['hero', { home }]}>
+      <nav class="top">
+        <a class="name" href="/">{data.name}</a>
+        <a href={`${start}#research`}>Research</a>
+        <a href={`${start}#software`}>Software</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <slot name="header" />
+    </header>
+    <slot />
+    <footer class="page" id="contact">
+      <p>{footer ? <><a href="/">{data.name}</a>. {footer}.</> : data.footer}</p>
+      <Links links={data.links} />
+    </footer>
+  </body>
+</html>

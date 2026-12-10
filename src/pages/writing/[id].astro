@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import Page from '../../layouts/Page.astro';
+import { getArticles, getHome } from '../../data/site';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((article) => ({ params: { id: article.id }, props: { article } }));
+}
+const { article } = Astro.props;
+const { title, summary, status } = article.data;
+const { Content } = await render(article);
+const { data } = await getHome();
+
+// An article may have a script of the same name beside it, such as one that draws its figures.
+// It is written into the article's own page.
+const scripts = import.meta.glob(['../../content/writing/*.js', '../../content/drafts/*.js'], { query: '?raw', import: 'default', eager: true });
+const script = Object.entries(scripts).find(([path]) => path.endsWith(`/${article.id}.js`))?.[1];
+---
+<Page title={`${title} | ${data.name}`} description={summary} footer={status}>
+  <h1 slot="header">{title}</h1>
+  <main class="page article">
+    <p class="deck">{summary}</p>
+    <Content />
+  </main>
+  {script && <script is:inline type="module" set:html={script} />}
+</Page>

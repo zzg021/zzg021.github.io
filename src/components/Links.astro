@@ -1,0 +1,4 @@
+---
+const { links } = Astro.props;
+---
+<p class="links">{links.map((link) => <a href={link.url}>{link.name}</a>)}</p>

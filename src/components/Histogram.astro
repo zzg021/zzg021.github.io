@@ -1,0 +1,17 @@
+---
+// The bars down the right edge of the homepage. Each bar is as long as its count relative to the largest,
+// so the largest one is the line across the page.
+import counts from '../data/histogram.json';
+const step = 6;
+const middle = (counts.length - 1) / 2;
+const largest = Math.max(...counts);
+const height = (counts.length + 1) * step;
+const bars = counts
+  .map((n, i) => ({ width: (100 * n) / largest, y: height / 2 - (i - middle) * step - 2 }))
+  .filter((bar) => bar.width > 0);
+---
+<div class="line" aria-hidden="true">
+  <svg width="100%" height={height} style={`top:calc(50% - ${height / 2}px)`}>
+    {bars.map((bar) => <rect x={`${(100 - bar.width).toFixed(3)}%`} y={bar.y} width={`${bar.width.toFixed(3)}%`} height="4" />)}
+  </svg>
+</div>

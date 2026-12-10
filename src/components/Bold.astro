@@ -1,0 +1,6 @@
+---
+// Shows text in which **two stars** mark what should be bold.
+const { text } = Astro.props;
+const parts = text.split('**');
+---
+{parts.map((part, i) => (i % 2 ? <b>{part}</b> : part))}

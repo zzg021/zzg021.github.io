@@ -1,0 +1,61 @@
+---
+import { getCollection, render } from 'astro:content';
+import Page from '../layouts/Page.astro';
+import Histogram from '../components/Histogram.astro';
+import Links from '../components/Links.astro';
+import Bold from '../components/Bold.astro';
+import { getHome, getArticles } from '../data/site';
+
+const home = await getHome();
+const { data } = home;
+const { Content: Bio } = await render(home);
+
+const articles = await getArticles();
+const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = [];
+for (const entry of entries) {
+  const { Content } = await render(entry);
+  // A project links to its article once that article is published, and otherwise to its url, if it has one.
+  const article = articles.find((a) => a.id === entry.data.article);
+  projects.push({ ...entry.data, Content, href: article ? `/writing/${article.id}/` : entry.data.url });
+}
+
+// Articles that no project links to are listed on their own.
+const linked = entries.map((entry) => entry.data.article);
+const others = articles.filter((a) => !linked.includes(a.id));
+---
+<Page title={data.name} description={data.description} home>
+  <Fragment slot="header">
+    <h1>{data.statement}</h1>
+    <Histogram />
+    <div class="about">
+      <div><Bio /></div>
+      <aside class="note">
+        <p>{data.affiliation.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+        <Links links={data.links} />
+      </aside>
+    </div>
+  </Fragment>
+  <main class="page">
+    <section id="research">
+      <h2>Research</h2>
+      {projects.map(({ title, note, href, Content }) => (
+        <div class="entry"><h3>{href ? <a href={href}>{title}.</a> : `${title}.`}</h3> <Content /></div>
+        <aside class="note">{note}</aside>
+      ))}
+    </section>
+    {others.length > 0 && (
+      <section id="writing">
+        <h2>Writing</h2>
+        {others.map((a) => (
+          <div class="entry"><h3><a href={`/writing/${a.id}/`}>{a.data.title}.</a></h3> <p>{a.data.summary}</p></div>
+          <aside class="note">{a.data.status}</aside>
+        ))}
+      </section>
+    )}
+    <section id="software">
+      <h2>Software</h2>
+      <ul class="list">{data.software.map((s) => <li><a href={s.url}>{s.name}</a><span><Bold text={s.about} /></span></li>)}</ul>
+    </section>
+  </main>
+</Page>
